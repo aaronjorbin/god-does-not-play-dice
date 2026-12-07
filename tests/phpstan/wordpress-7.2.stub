@@ -1,0 +1,16 @@
+<?php
+/**
+ * Members WordPress 7.2 adds to existing classes, for PHPStan.
+ *
+ * To be removed once the WordPress stubs include WordPress 7.2.
+ */
+
+/**
+ * @property bool $randomable Whether random content redirects may select posts of this type.
+ */
+class WP_Post_Type {}
+
+/**
+ * @method string get_random_base() Retrieves the random content permalink base.
+ */
+class WP_Rewrite {}

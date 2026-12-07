@@ -1,0 +1,32 @@
+{
+	"name": "god-does-not-play-dice",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Rules for which posts the WordPress random content redirect may select.",
+	"license": "GPL-2.0-or-later",
+	"scripts": {
+		"build": "wp-scripts build",
+		"start": "wp-scripts start",
+		"test": "npm run test:php && npm run test:js",
+		"test:php": "composer test",
+		"test:js": "wp-scripts test-unit-js --config jest.config.js",
+		"test:js:coverage": "wp-scripts test-unit-js --config jest.config.js --coverage",
+		"phpcs": "composer lint",
+		"phpcs:fix": "composer lint:fix",
+		"phpstan": "composer analyse"
+	},
+	"devDependencies": {
+		"@testing-library/jest-dom": "8.0.0",
+		"@testing-library/react": "16.3.3",
+		"@testing-library/user-event": "14.6.14",
+		"@wordpress/api-fetch": "8.3.0",
+		"@wordpress/components": "45.1.0",
+		"@wordpress/element": "10.3.0",
+		"@wordpress/html-entities": "5.3.0",
+		"@wordpress/i18n": "7.3.0",
+		"@wordpress/scripts": "^33.0.0",
+		"@wordpress/url": "5.3.0",
+		"react": "19.3.1",
+		"react-dom": "19.3.1"
+	}
+}

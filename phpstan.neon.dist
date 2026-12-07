@@ -1,0 +1,31 @@
+parameters:
+	level: 10
+	paths:
+		- god-does-not-play-dice.php
+		- includes
+		- bin
+
+	# The WordPress stubs do not include WordPress 7.2 yet.
+	scanFiles:
+		- tests/phpstan/wordpress-7.2-functions.php
+	stubFiles:
+		- tests/phpstan/wordpress-7.2.stub
+
+	# WordPress passes whatever other plugins hand to its hooks, so documented types are still checked at runtime.
+	treatPhpDocTypesAsCertain: false
+
+	typeAliases:
+		GdnpdMode: "'exclude'|'include'"
+		GdnpdDateUnit: "'day'|'week'|'month'|'year'"
+		GdnpdMetaCompare: "'='|'!='|'>'|'>='|'<'|'<='|'LIKE'|'NOT LIKE'|'EXISTS'|'NOT EXISTS'"
+		GdnpdTaxonomyRule: 'array{id: string, type: ''taxonomy'', mode: GdnpdMode, taxonomy: string, terms: list<int>}'
+		GdnpdPostTypeRule: 'array{id: string, type: ''post_type'', mode: GdnpdMode, post_types: list<string>}'
+		GdnpdPostRule: 'array{id: string, type: ''post'', mode: GdnpdMode, posts: list<int>}'
+		GdnpdAuthorRule: 'array{id: string, type: ''author'', mode: GdnpdMode, authors: list<int>}'
+		GdnpdAbsoluteDateRule: 'array{id: string, type: ''date'', mode: GdnpdMode, operator: ''before''|''on_or_after'', date: string}'
+		GdnpdDateRangeRule: 'array{id: string, type: ''date'', mode: GdnpdMode, operator: ''between'', date: string, date_end: string}'
+		GdnpdRelativeDateRule: 'array{id: string, type: ''date'', mode: GdnpdMode, operator: ''within_last''|''older_than'', amount: int, unit: GdnpdDateUnit}'
+		GdnpdDateRule: 'GdnpdAbsoluteDateRule|GdnpdDateRangeRule|GdnpdRelativeDateRule'
+		GdnpdMetaRule: 'array{id: string, type: ''meta'', mode: GdnpdMode, key: string, compare: GdnpdMetaCompare, value: string}'
+		GdnpdRule: 'GdnpdTaxonomyRule|GdnpdPostTypeRule|GdnpdPostRule|GdnpdAuthorRule|GdnpdDateRule|GdnpdMetaRule'
+		GdnpdConstraints: 'array{tax_query: list<array{taxonomy: string, field: ''term_id'', terms: list<int>, operator: ''IN''|''NOT IN''}>, meta_query: list<array<int|string, mixed>>, date_query: list<array<int|string, mixed>>, post__in: list<int>|null, post__not_in: list<int>, author__in: list<int>|null, author__not_in: list<int>, post_type__in: list<string>|null, post_type__not_in: list<string>}'

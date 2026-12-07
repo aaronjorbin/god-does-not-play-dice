@@ -1,0 +1,152 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - main
+      - trunk
+  pull_request:
+  # WordPress nightly changes every day, so the tests run daily to catch what breaks.
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: PHP ${{ matrix.php }}, WordPress ${{ matrix.wordpress }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [ '7.4', '8.6' ]
+        # `nightly` is the latest nightly build. `7.2` is the latest build of the 7.2 branch.
+        wordpress: [ 'nightly', '7.2' ]
+        include:
+          # Coverage is measured on PHP 7.4, as the coverage drivers do not support PHP 8.6 yet.
+          - php: '7.4'
+            coverage: pcov
+          - php: '8.6'
+            coverage: none
+
+    services:
+      database:
+        image: mariadb:lts
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: wordpress_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      WP_CORE_DIR: /tmp/wordpress
+      WP_TESTS_DIR: /tmp/wordpress-tests-lib
+      WP_DB_NAME: wordpress_test
+      WP_DB_USER: root
+      WP_DB_PASSWORD: root
+      WP_DB_HOST: 127.0.0.1:3306
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v7
+
+      - name: Set up PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli, mbstring
+          coverage: ${{ matrix.coverage }}
+          tools: composer
+
+      - name: Install the PHP dependencies
+        run: composer update --no-interaction --no-progress
+
+      - name: Install WordPress ${{ matrix.wordpress }} and its test library
+        run: bash bin/install-wp-tests.sh "${{ matrix.wordpress }}"
+
+      - name: Run the PHP tests
+        if: matrix.coverage == 'none'
+        run: composer test
+
+      - name: Run the PHP tests, requiring every line to be covered
+        if: matrix.coverage != 'none'
+        run: composer test:coverage
+
+  phpcs:
+    name: PHP coding standards
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v7
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer, cs2pr
+
+      - name: Install the PHP dependencies
+        run: composer update --no-interaction --no-progress
+
+      - name: Check the PHP files against the WordPress coding standards
+        run: vendor/bin/phpcs -q --report=checkstyle | cs2pr
+
+  phpstan:
+    name: PHP static analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v7
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+
+      - name: Install the PHP dependencies
+        run: composer update --no-interaction --no-progress
+
+      - name: Analyse the plugin with PHPStan at level 10
+        run: composer analyse -- --no-progress --error-format=github
+
+  javascript:
+    name: JavaScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install the JavaScript dependencies
+        run: npm ci
+
+      - name: Run the JavaScript tests, requiring full coverage
+        run: npm run test:js:coverage
+
+      - name: Build the plugin
+        run: npm run build

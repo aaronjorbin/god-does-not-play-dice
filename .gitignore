@@ -1,0 +1,9 @@
+/node_modules/
+/vendor/
+/coverage/
+
+# Built Files
+/build
+
+# The tests run on PHP 7.4 through 8.6, which need different versions of PHPUnit's dependencies.
+/composer.lock
