@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  release:
+    types:
+      - published
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the plugin zip
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      # Needed to attach the zip to the release.
+      contents: write
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install the JavaScript dependencies
+        run: npm ci
+
+      - name: Build the plugin
+        run: npm run build
+
+      # Only the files needed to run the plugin and the readme of the plugin directory are included.
+      - name: Assemble and zip the plugin
+        run: bash bin/build-dist.sh "$TAG"
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+
+      - name: Attach the zip to the release
+        run: gh release upload "$TAG" dist/god-does-not-play-dice.zip --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}

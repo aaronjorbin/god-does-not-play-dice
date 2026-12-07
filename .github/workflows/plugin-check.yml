@@ -1,0 +1,49 @@
+name: Plugin Check
+
+on:
+  push:
+    branches:
+      - main
+      - trunk
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  plugin-check:
+    name: Plugin Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install the JavaScript dependencies
+        run: npm ci
+
+      - name: Build the plugin
+        run: npm run build
+
+      # Only the files that are released are checked, not the tests and development tools.
+      - name: Assemble the plugin as it is distributed
+        run: bash bin/build-dist.sh
+
+      - name: Run Plugin Check
+        uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: ./dist/god-does-not-play-dice
+          # The plugin requires WordPress 7.2, which has not been released yet.
+          wp-version: trunk

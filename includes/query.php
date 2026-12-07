@@ -5,6 +5,13 @@
  * @package God_Does_Not_Play_Dice
  */
 
+// @codeCoverageIgnoreStart
+// The file runs when WordPress loads, before the tests start collecting coverage.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+// @codeCoverageIgnoreEnd
+
 /**
  * Filters whether random content redirects are enabled.
  *

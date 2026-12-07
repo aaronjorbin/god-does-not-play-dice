@@ -57,15 +57,39 @@ class PluginTest extends GDNPD_Unit_Test_Case {
 		);
 	}
 
-	public function test_the_main_file_exits_when_loaded_outside_wordpress() {
+	/**
+	 * @dataProvider data_plugin_files
+	 *
+	 * @param string $file Path of a file of the plugin.
+	 */
+	public function test_files_exit_when_loaded_outside_wordpress( string $file ) {
 		$code = sprintf(
-			'require %s; echo function_exists( "gdnpd_get_rules" ) ? "loaded" : "not loaded";',
-			var_export( GDNPD_FILE, true ) // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export -- Exports the path as PHP code.
+			'require %s; echo count( array_filter( get_defined_functions()["user"], static function ( $name ) { return 0 === strpos( $name, "gdnpd_" ); } ) ) ? "loaded" : "not loaded";',
+			var_export( $file, true ) // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export -- Exports the path as PHP code.
 		);
 
 		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_shell_exec -- The file is loaded in a process without WordPress.
 		$output = shell_exec( escapeshellarg( PHP_BINARY ) . ' -n -r ' . escapeshellarg( $code ) . ' 2>&1' );
 
 		$this->assertSame( '', (string) $output, 'The file should exit before defining or outputting anything.' );
+	}
+
+	public function data_plugin_files(): array {
+		return array(
+			'the main file' => array( GDNPD_FILE ),
+			'admin.php'     => array( GDNPD_DIR . '/includes/admin.php' ),
+			'query.php'     => array( GDNPD_DIR . '/includes/query.php' ),
+			'rules.php'     => array( GDNPD_DIR . '/includes/rules.php' ),
+		);
+	}
+
+	public function test_every_php_file_of_the_plugin_is_protected_from_direct_access() {
+		$files = array_merge( array( GDNPD_FILE ), glob( GDNPD_DIR . '/includes/*.php' ) );
+
+		$this->assertSame(
+			array_column( $this->data_plugin_files(), 0 ),
+			$files,
+			'Each file of the plugin should be tested for exiting outside WordPress.'
+		);
 	}
 }
