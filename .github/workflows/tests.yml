@@ -74,6 +74,19 @@ jobs:
       - name: Install the PHP dependencies
         run: composer update --no-interaction --no-progress
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install the JavaScript dependencies
+        run: npm ci
+
+      # The build is not committed, and the tests check that its script and styles are enqueued.
+      - name: Build the plugin
+        run: npm run build
+
       - name: Install WordPress ${{ matrix.wordpress }} and its test library
         run: bash bin/install-wp-tests.sh "${{ matrix.wordpress }}"
 
