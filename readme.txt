@@ -25,7 +25,16 @@ Rules are managed on the Settings > Random screen. Each rule either excludes the
 
 The same screen can turn random content redirects off altogether.
 
+== Source Code ==
+
+The script of the settings screen in the `build` directory is compiled and minified. The source code, along with the tools to build it and automated tests, are available at [https://github.com/aaronjorbin/god-does-not-play-dice](https://github.com/aaronjorbin/god-does-not-play-dice).
+
+To build the plugin from its source, run `npm install` and then `npm run build`.
+
 == Changelog ==
+
+= 1.0.1 =
+* Add documentation about source code.
 
 = 1.0.0 =
 
