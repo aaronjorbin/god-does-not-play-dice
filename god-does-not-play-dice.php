@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GDNPD_VERSION', '1.0.0' );
+define( 'GDNPD_VERSION', '1.0.1' );
 define( 'GDNPD_FILE', __FILE__ );
 define( 'GDNPD_DIR', __DIR__ );
 
